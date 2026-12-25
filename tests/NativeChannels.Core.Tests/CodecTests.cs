@@ -6,6 +6,25 @@ namespace NativeChannels.Tests;
 public sealed class CodecTests
 {
     [Fact]
+    public void InvalidNamesCannotAliasTheReplacementCharacter()
+    {
+        var limits = new ChannelLimits { MaximumNameBytes = 4 };
+        var codec = new JsonMethodCodec(new JsonMessageCodec(limits: limits));
+        foreach (var name in new[] { "x\uD800", "x\uDC00" })
+        {
+            Assert.Throws<ArgumentException>(() => limits.ValidateName(name));
+            Assert.Throws<ArgumentException>(() => codec.EncodeCall(new(name, null)));
+        }
+
+        foreach (var name in new[] { "x\uFFFD", "\U0001F680" })
+        {
+            limits.ValidateName(name);
+            Assert.Equal(name, codec.DecodeCall(codec.EncodeCall(new(name, null))).Method);
+        }
+        Assert.Throws<ArgumentException>(() => limits.ValidateName("x\U0001F680"));
+    }
+
+    [Fact]
     public async Task EncodedJsonBuffersRemainOwnedAcrossConcurrentCalls()
     {
         var codec = new JsonMessageCodec();

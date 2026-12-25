@@ -21,7 +21,9 @@ method envelopes do not repeat them. Buffers are copied at native boundaries.
 Int64 uses decimal text to avoid JSON floating-point precision loss. Bytes use base64. Unknown tags,
 wrong tag arity, out-of-range integers, unsupported types, and non-finite doubles are rejected.
 The default limits are 16 MiB per payload, depth 64, and 256 UTF-8 bytes per channel/method name.
-Names must be nonblank and cannot contain control characters. Native bridges enforce these caps;
+Names must be nonblank and cannot contain control characters. The managed API rejects unpaired
+UTF-16 surrogates so distinct names cannot collapse to the same UTF-8 replacement character.
+Native bridges enforce these caps;
 managed limits may impose stricter application limits. Native adapters should not send duplicate JSON
 object keys; JSON parser duplicate-key handling differs between Foundation, Android, and System.Text.Json.
 
